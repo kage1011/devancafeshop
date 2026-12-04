@@ -78,6 +78,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ theme, onThemeChange }) =>
     setByStaff(res.byStaff);
     setByStore(res.byStore);
     setTopProducts(res.topProducts);
+        console.log(byStaff, byStore, topProducts);
+
   };
 
   useEffect(() => {
@@ -235,9 +237,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ theme, onThemeChange }) =>
     onThemeChange(key);
   };
 
-  const totalRev = byStore.reduce((s, r) => s + r.totalRevenue, 0);
-  const totalOrders = byStore.reduce((s, r) => s + r.orderCount, 0);
-  const totalCups = byStore.reduce((s, r) => s + r.totalCups, 0);
+  const totalRev = byStore.reduce((s, r) => s + r.TotalRevenue, 0);
+  const totalOrders = byStore.reduce((s, r) => s + r.OrderCount, 0);
+  const totalCups = byStore.reduce((s, r) => s + r.TotalCups, 0);
 
   const tabs: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     { id: 'reports', label: 'Sản lượng & Doanh thu', icon: <BarChart3 className="w-4 h-4" /> },
@@ -359,14 +361,15 @@ export const AdminView: React.FC<AdminViewProps> = ({ theme, onThemeChange }) =>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {byStaff.map((r) => (
-                    <tr key={`${r.storeId}_${r.userId}`} className="hover:bg-slate-50">
-                      <td className="py-2.5 pr-3 font-semibold text-slate-700">{r.storeName}</td>
-                      <td className="py-2.5 pr-3 font-mono text-xs text-slate-600">{r.username}</td>
-                      <td className="py-2.5 pr-3">{r.staffName}</td>
-                      <td className="py-2.5 pr-3 text-right font-semibold">{r.orderCount}</td>
-                      <td className="py-2.5 pr-3 text-right font-bold text-emerald-700">{r.totalCups}</td>
-                      <td className="py-2.5 pr-3 text-right text-slate-500">{r.giftCups}</td>
-                      <td className="py-2.5 text-right font-extrabold text-orange-600">{formatVnd(r.totalRevenue)}</td>
+                    console.log('Rendering row:', r),
+                    <tr key={`${r.StoreId}_${r.UserId}`} className="hover:bg-slate-50">
+                      <td className="py-2.5 pr-3 font-semibold text-slate-700">{r.StoreName}</td>
+                      <td className="py-2.5 pr-3 font-mono text-xs text-slate-600">{r.Username}</td>
+                      <td className="py-2.5 pr-3">{r.StaffName}</td>
+                      <td className="py-2.5 pr-3 text-right font-semibold">{r.OrderCount}</td>
+                      <td className="py-2.5 pr-3 text-right font-bold text-emerald-700">{r.TotalCups}</td>
+                      <td className="py-2.5 pr-3 text-right text-slate-500">{r.GiftCups}</td>
+                      <td className="py-2.5 text-right font-extrabold text-orange-600">{formatVnd(r.TotalRevenue)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -379,12 +382,12 @@ export const AdminView: React.FC<AdminViewProps> = ({ theme, onThemeChange }) =>
               <h3 className="font-extrabold text-slate-800 mb-3">Tổng hợp theo Tiệm</h3>
               <div className="space-y-2.5">
                 {byStore.map((s) => (
-                  <div key={s.storeId} className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
+                  <div key={s.StoreId} className="flex items-center justify-between p-3 rounded-xl bg-slate-50">
                     <div>
-                      <div className="font-bold text-sm text-slate-800">{s.storeName}</div>
-                      <div className="text-xs text-slate-500">{s.orderCount} đơn • {s.totalCups} ly</div>
+                      <div className="font-bold text-sm text-slate-800">{s.StoreName}</div>
+                      <div className="text-xs text-slate-500">{s.OrderCount} đơn • {s.TotalCups} ly</div>
                     </div>
-                    <div className="font-extrabold text-orange-600">{formatVnd(s.totalRevenue)}</div>
+                    <div className="font-extrabold text-orange-600">{formatVnd(s.TotalRevenue)}</div>
                   </div>
                 ))}
               </div>
@@ -399,10 +402,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ theme, onThemeChange }) =>
                   topProducts.map((tp, idx) => (
                     <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 text-sm">
                       <span className="font-semibold text-slate-800">
-                        {idx + 1}. {tp.productName}
+                        {idx + 1}. {tp.ProductName}
                       </span>
                       <span className="text-slate-600">
-                        <b>{tp.totalCups}</b> ly • <b className="text-orange-600">{formatVnd(tp.totalRevenue)}</b>
+                        <b>{tp.TotalCups}</b> ly • <b className="text-orange-600">{formatVnd(tp.TotalRevenue)}</b>
                       </span>
                     </div>
                   ))

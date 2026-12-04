@@ -118,28 +118,28 @@ export interface OrderReceipt {
 }
 
 export interface StaffSalesRow {
-  storeId: number;
-  storeName: string;
-  userId: number;
-  username: string;
-  staffName: string;
-  role: string;
-  orderCount: number;
-  totalCups: number;
-  giftCups: number;
-  totalRevenue: number;
+  StoreId: number;
+  StoreName: string;
+  UserId: number;
+  Username: string;
+  StaffName: string;
+  Role: string;
+  OrderCount: number;
+  TotalCups: number;
+  GiftCups: number;
+  TotalRevenue: number;
 }
 
 export interface StoreSalesRow {
-  storeId: number;
-  storeName: string;
-  orderCount: number;
-  totalCups: number;
-  totalRevenue: number;
+  StoreId: number;
+  StoreName: string;
+  OrderCount: number;
+  TotalCups: number;
+  TotalRevenue: number;
 }
 
 export interface TopProductRow {
-  productName: string;
-  totalCups: number;
-  totalRevenue: number;
+  ProductName: string;
+  TotalCups: number;
+  TotalRevenue: number;
 }
