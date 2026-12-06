@@ -97,7 +97,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ theme, onLogin }) => {
             disabled={loading}
             className={`w-full py-3 rounded-xl font-bold text-white shadow-md transition ${theme.accentBg} ${theme.accentHover} disabled:opacity-60 cursor-pointer`}
           >
-            {loading ? 'Đang đăng nhập...' : 'Đăng nhập hệ thống'}
+            {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
 
           <div className="pt-4 border-t border-slate-100">
