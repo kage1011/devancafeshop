@@ -3,6 +3,7 @@ import { Coffee, Lock, User as UserIcon, Sparkles } from 'lucide-react';
 import { api } from '../api';
 import type { ThemeConfig } from '../themes';
 import type { User } from '../types';
+import { PineTreeSvg, ThemeDecorations, VietnamFlagSvg } from '../components/ThemeDecorations';
 
 interface LoginViewProps {
   theme: ThemeConfig;
@@ -36,18 +37,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ theme, onLogin }) => {
   };
 
   return (
-    <div className={`min-h-screen flex items-center justify-center p-4 ${theme.pageBg}`}>
-      <div className="w-full max-w-md bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-white/60 overflow-hidden">
+    <div className={`min-h-screen flex items-center justify-center p-4 relative ${theme.pageBg}`}>
+      <ThemeDecorations themeKey={theme.key} />
+      <div className="w-full max-w-md bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-stone-200/70 overflow-hidden relative z-10">
         <div className={`${theme.headerBg} ${theme.headerText} p-7 text-center relative overflow-hidden`}>
-          <div className="flex justify-center gap-3 text-2xl mb-2 animate-float-slow">
-            {theme.decorIcons.map((ic, idx) => (
-              <span key={idx}>{ic}</span>
-            ))}
+          <div className="flex justify-center items-center gap-3 mb-3">
+            {theme.key === 'noel' && <PineTreeSvg className="w-10 h-14 animate-float-slow" />}
+            {theme.key === 'quockhanh' && <VietnamFlagSvg className="w-12 h-8 animate-flag-wave" />}
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur border border-white/20">
+              <Coffee className="w-8 h-8" />
+            </div>
+            {theme.key === 'noel' && <PineTreeSvg className="w-10 h-14 animate-float-slow" />}
           </div>
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur mb-3">
-            <Coffee className="w-8 h-8" />
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Devan Cafe Shop</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Devan Cafe</h1>
           <p className="text-sm opacity-90 mt-1">{theme.greeting}</p>
         </div>
 

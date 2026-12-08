@@ -3,17 +3,59 @@
 @layer base {
   body {
     font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #292524;
   }
 }
 
-/* Festive animations */
+/* Festive & subtle rustic animations */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(24px, 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes flagWave {
+  0%, 100% { transform: perspective(120px) rotateY(-4deg) skewY(-1deg); }
+  50% { transform: perspective(120px) rotateY(4deg) skewY(1deg); }
 }
 
 .animate-float-slow {
   animation: floatSlow 3.5s ease-in-out infinite;
+}
+
+.animate-snowfall {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.animate-flag-wave {
+  animation: flagWave 3s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-snowfall,
+  .animate-flag-wave {
+    animation: none !important;
+  }
 }
 
 /* Print styles for thermal/A5 receipt */

@@ -91,6 +91,7 @@ BEGIN
         Subtitle NVARCHAR(400) NULL,
         BadgeText NVARCHAR(80) NULL,
         BgColor NVARCHAR(50) NULL,
+        ImageUrl NVARCHAR(500) NULL,
         StartDate DATETIME2 NOT NULL,
         EndDate DATETIME2 NOT NULL,
         IsActive BIT NOT NULL DEFAULT 1,

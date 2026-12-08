@@ -19,6 +19,23 @@ app.UseCors();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+// Ensure Banners.ImageUrl column exists for existing databases
+using (var scope = app.Services.CreateScope())
+{
+    var dbFactory = scope.ServiceProvider.GetRequiredService<DbConnectionFactory>();
+    try
+    {
+        using var conn = dbFactory.CreateConnection();
+        await conn.ExecuteAsync(@"
+            IF COL_LENGTH('dbo.Banners', 'ImageUrl') IS NULL
+                ALTER TABLE dbo.Banners ADD ImageUrl NVARCHAR(500) NULL;");
+    }
+    catch
+    {
+        // Ignore if database is not reachable yet at boot
+    }
+}
+
 // Helper for computing active discount
 static (decimal activeDiscount, decimal effectivePrice) ComputePricing(
     decimal basePrice, decimal discountPercent, DateTime? start, DateTime? end, DateTime now)
@@ -121,7 +138,7 @@ app.MapGet("/api/pos/menu", async (DbConnectionFactory dbFactory) =>
         "SELECT Id, Name, Price, IsAvailable FROM dbo.Toppings WHERE IsAvailable = 1 ORDER BY Id")).ToList();
 
     var banners = (await conn.QueryAsync<BannerDto>(@"
-        SELECT Id, Title, Subtitle, BadgeText, BgColor, StartDate, EndDate, IsActive, SortOrder
+        SELECT Id, Title, Subtitle, BadgeText, BgColor, ImageUrl, StartDate, EndDate, IsActive, SortOrder
         FROM dbo.Banners
         WHERE IsActive = 1 AND @Now >= StartDate AND @Now <= EndDate
         ORDER BY SortOrder, Id", new { Now = now })).ToList();
@@ -503,13 +520,40 @@ app.MapDelete("/api/admin/toppings/{id:int}", async (int id, DbConnectionFactory
 });
 
 // ============================================================
+// ADMIN: IMAGE UPLOAD
+// ============================================================
+app.MapPost("/api/admin/upload", async (IFormFile file, IWebHostEnvironment env) =>
+{
+    if (file is null || file.Length == 0)
+        return Results.BadRequest(new { message = "Vui lòng chọn tệp ảnh." });
+    if (file.Length > 5 * 1024 * 1024)
+        return Results.BadRequest(new { message = "Ảnh tối đa 5MB." });
+
+    var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+    var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+    if (!allowed.Contains(ext))
+        return Results.BadRequest(new { message = "Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF." });
+
+    var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+    var uploadsDir = Path.Combine(webRoot, "uploads");
+    Directory.CreateDirectory(uploadsDir);
+
+    var fileName = $"{Guid.NewGuid():N}{ext}";
+    var filePath = Path.Combine(uploadsDir, fileName);
+    await using var stream = File.Create(filePath);
+    await file.CopyToAsync(stream);
+
+    return Results.Ok(new { url = $"/uploads/{fileName}" });
+}).DisableAntiforgery();
+
+// ============================================================
 // ADMIN: BANNERS
 // ============================================================
 app.MapGet("/api/admin/banners", async (DbConnectionFactory dbFactory) =>
 {
     using var conn = dbFactory.CreateConnection();
     var list = await conn.QueryAsync<BannerDto>(
-        "SELECT Id, Title, Subtitle, BadgeText, BgColor, StartDate, EndDate, IsActive, SortOrder FROM dbo.Banners ORDER BY SortOrder, Id DESC");
+        "SELECT Id, Title, Subtitle, BadgeText, BgColor, ImageUrl, StartDate, EndDate, IsActive, SortOrder FROM dbo.Banners ORDER BY SortOrder, Id DESC");
     return Results.Ok(list);
 });
 
@@ -517,9 +561,9 @@ app.MapPost("/api/admin/banners", async (UpsertBannerRequest req, DbConnectionFa
 {
     using var conn = dbFactory.CreateConnection();
     var id = await conn.ExecuteScalarAsync<int>(@"
-        INSERT INTO dbo.Banners (Title, Subtitle, BadgeText, BgColor, StartDate, EndDate, IsActive, SortOrder)
+        INSERT INTO dbo.Banners (Title, Subtitle, BadgeText, BgColor, ImageUrl, StartDate, EndDate, IsActive, SortOrder)
         OUTPUT INSERTED.Id
-        VALUES (@Title, @Subtitle, @BadgeText, @BgColor, @StartDate, @EndDate, @IsActive, @SortOrder)", req);
+        VALUES (@Title, @Subtitle, @BadgeText, @BgColor, @ImageUrl, @StartDate, @EndDate, @IsActive, @SortOrder)", req);
     return Results.Ok(new { id });
 });
 
@@ -529,9 +573,9 @@ app.MapPut("/api/admin/banners/{id:int}", async (int id, UpsertBannerRequest req
     await conn.ExecuteAsync(@"
         UPDATE dbo.Banners
         SET Title = @Title, Subtitle = @Subtitle, BadgeText = @BadgeText, BgColor = @BgColor,
-            StartDate = @StartDate, EndDate = @EndDate, IsActive = @IsActive, SortOrder = @SortOrder
+            ImageUrl = @ImageUrl, StartDate = @StartDate, EndDate = @EndDate, IsActive = @IsActive, SortOrder = @SortOrder
         WHERE Id = @Id",
-        new { Id = id, req.Title, req.Subtitle, req.BadgeText, req.BgColor, req.StartDate, req.EndDate, req.IsActive, req.SortOrder });
+        new { Id = id, req.Title, req.Subtitle, req.BadgeText, req.BgColor, req.ImageUrl, req.StartDate, req.EndDate, req.IsActive, req.SortOrder });
     return Results.Ok();
 });
 

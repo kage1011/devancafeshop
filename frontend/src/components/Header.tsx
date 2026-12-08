@@ -1,6 +1,7 @@
 import { Coffee, LogOut, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
 import type { User} from '../types';
 import type { ThemeConfig } from '../themes';
+import { HeaderThemeMotif } from './ThemeDecorations';
 
 interface HeaderProps {
   theme: ThemeConfig;
@@ -12,18 +13,18 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ theme, mode, user, setMode, handleLogout }) => {
   return (
-    <div className={`${theme.pageBg} transition-colors duration-300`}>
+    <div className="relative z-20">
       {/* Top Navbar */}
-      <header className={`${theme.headerBg} ${theme.headerText} shadow-md no-print`}>
+      <header className={`${theme.headerBg} ${theme.headerText} shadow-sm no-print`}>
         <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
-              <Coffee className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/15">
+              <Coffee className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-extrabold text-lg leading-none">Devan Cafe Shop</h1>
-                <span className="text-base">{theme.decorIcons.slice(0, 2).join(' ')}</span>
+              <div className="flex items-center gap-1.5">
+                <h1 className="font-extrabold text-lg leading-none tracking-tight">Devan Cafe</h1>
+                <HeaderThemeMotif themeKey={theme.key} />
               </div>
               <p className="text-xs opacity-90 mt-0.5">{theme.greeting}</p>
             </div>

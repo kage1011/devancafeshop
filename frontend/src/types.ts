@@ -49,6 +49,7 @@ export interface Banner {
   subtitle: string | null;
   badgeText: string | null;
   bgColor: string | null;
+  imageUrl: string | null;
   startDate: string;
   endDate: string;
   isActive: boolean;

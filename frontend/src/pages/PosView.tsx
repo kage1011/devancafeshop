@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Gift, Search, ShoppingCart, Plus, Minus, Trash2, Phone, Banknote,
+  Coffee, Gift, Search, ShoppingCart, Plus, Minus, Trash2, Phone, Banknote,
   QrCode, Receipt, Sparkles, X, Check, History, Printer
 } from 'lucide-react';
 import { api } from '../api';
@@ -217,20 +217,31 @@ export const PosView: React.FC<PosViewProps> = ({ user, theme, onThemeSync }) =>
             <div
               key={b.id}
               style={{
-                background: b.bgColor || 'linear-gradient(135deg, #FF6B35 0%, #F7931E 100%)',
+                background: b.bgColor || 'linear-gradient(135deg, #8B5A2B 0%, #5C3D28 100%)',
               }}
-              className="rounded-2xl p-4 text-white shadow-md flex items-center justify-between gap-3"
+              className="rounded-2xl overflow-hidden relative text-white shadow-sm min-h-[96px] flex items-center"
             >
-              <div>
-                {b.badgeText && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-extrabold uppercase tracking-wider mb-1">
-                    <Sparkles className="w-3 h-3" /> {b.badgeText}
-                  </span>
-                )}
-                <h3 className="font-extrabold text-sm sm:text-base leading-snug">{b.title}</h3>
-                {b.subtitle && <p className="text-xs text-white/90 mt-0.5">{b.subtitle}</p>}
+              {b.imageUrl && (
+                <>
+                  <img
+                    src={b.imageUrl}
+                    alt={b.title}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/15" />
+                </>
+              )}
+              <div className="relative z-10 p-4 flex items-center justify-between gap-3 w-full">
+                <div>
+                  {b.badgeText && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                      <Sparkles className="w-3 h-3" /> {b.badgeText}
+                    </span>
+                  )}
+                  <h3 className="font-extrabold text-sm sm:text-base leading-snug">{b.title}</h3>
+                  {b.subtitle && <p className="text-xs text-white/90 mt-0.5">{b.subtitle}</p>}
+                </div>
               </div>
-              <div className="text-3xl opacity-85 hidden sm:block">🎉</div>
             </div>
           ))}
         </div>
@@ -297,48 +308,53 @@ export const PosView: React.FC<PosViewProps> = ({ user, theme, onThemeSync }) =>
                 <div
                   key={p.id}
                   onClick={() => openProductModal(p)}
-                  className="group bg-white rounded-2xl p-3.5 shadow-sm hover:shadow-md border border-slate-100 hover:border-orange-300 transition cursor-pointer flex flex-col justify-between relative overflow-hidden"
+                  className="group bg-white rounded-2xl shadow-sm hover:shadow-md border border-stone-200/80 hover:border-stone-300 transition cursor-pointer flex flex-col justify-between relative overflow-hidden"
                 >
                   {hasPromo && (
-                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shadow-sm">
+                    <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow-sm">
                       -{p.activeDiscountPercent}%
                     </span>
                   )}
 
                   <div>
-                    <div className={`w-11 h-11 rounded-xl ${theme.accentLight} flex items-center justify-center text-2xl mb-2.5`}>
-                      {p.categoryName.toLowerCase().includes('cafe')
-                        ? '☕'
-                        : p.categoryName.toLowerCase().includes('trái cây')
-                        ? '🍹'
-                        : p.categoryName.toLowerCase().includes('trà')
-                        ? '🍵'
-                        : '🧋'}
+                    <div className={`aspect-[4/3] w-full overflow-hidden ${theme.accentLight} flex items-center justify-center`}>
+                      {p.imageUrl ? (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <Coffee className={`w-10 h-10 ${theme.accentText} opacity-50`} />
+                      )}
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                      {p.categoryName}
+                    <div className="p-3.5 pb-0">
+                      <div className="text-[11px] font-semibold text-stone-400 uppercase tracking-wide">
+                        {p.categoryName}
+                      </div>
+                      <h4 className="font-bold text-stone-800 text-sm sm:text-base mt-0.5 leading-snug">
+                        {p.name}
+                      </h4>
+                      {p.description && (
+                        <p className="text-xs text-stone-500 line-clamp-2 mt-1">{p.description}</p>
+                      )}
                     </div>
-                    <h4 className="font-bold text-slate-800 text-sm sm:text-base mt-0.5 group-hover:text-orange-600 transition">
-                      {p.name}
-                    </h4>
-                    {p.description && (
-                      <p className="text-xs text-slate-500 line-clamp-2 mt-1">{p.description}</p>
-                    )}
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-end justify-between">
+                  <div className="p-3.5 pt-2.5 mt-2.5 border-t border-stone-100 flex items-end justify-between">
                     <div>
                       {hasPromo ? (
                         <>
-                          <div className="text-xs text-slate-400 line-through">
+                          <div className="text-xs text-stone-400 line-through tabular-nums">
                             {formatVnd(p.basePrice)}
                           </div>
-                          <div className="text-base font-extrabold text-rose-600">
+                          <div className="text-base font-extrabold text-rose-600 tabular-nums">
                             {formatVnd(p.effectivePrice)}
                           </div>
                         </>
                       ) : (
-                        <div className={`text-base font-extrabold ${theme.accentText}`}>
+                        <div className={`text-base font-extrabold tabular-nums ${theme.accentText}`}>
                           {formatVnd(p.basePrice)}
                         </div>
                       )}
@@ -606,23 +622,37 @@ export const PosView: React.FC<PosViewProps> = ({ user, theme, onThemeSync }) =>
       {modalProduct && (
         <div className="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h3 className="font-extrabold text-lg text-slate-800">{modalProduct.name}</h3>
-                <div className="text-sm text-slate-500">
-                  Giá món:{' '}
-                  {modalIsGift ? (
-                    <span className="font-bold text-emerald-600">0đ (Hàng tặng)</span>
-                  ) : (
-                    <span className="font-bold text-orange-600">
-                      {formatVnd(modalProduct.effectivePrice)}
-                    </span>
-                  )}
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {modalProduct.imageUrl ? (
+                  <img
+                    src={modalProduct.imageUrl}
+                    alt={modalProduct.name}
+                    className="w-12 h-12 rounded-xl object-cover border border-stone-200 shrink-0"
+                  />
+                ) : (
+                  <div className={`w-12 h-12 rounded-xl ${theme.accentLight} ${theme.accentText} flex items-center justify-center shrink-0`}>
+                    <Coffee className="w-6 h-6" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-lg text-slate-800 truncate">{modalProduct.name}</h3>
+                  <div className="text-sm text-slate-500">
+                    Giá món:{' '}
+                    {modalIsGift ? (
+                      <span className="font-bold text-emerald-600">0đ (Hàng tặng)</span>
+                    ) : (
+                      <span className={`font-bold ${theme.accentText}`}>
+                        {formatVnd(modalProduct.effectivePrice)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
               <button
+                aria-label="Đóng"
                 onClick={() => setModalProduct(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5 text-slate-500" />
               </button>

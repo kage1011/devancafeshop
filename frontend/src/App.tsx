@@ -6,6 +6,7 @@ import { LoginView } from './pages/LoginView';
 import { PosView } from './pages/PosView';
 import { AdminView } from './pages/AdminView';
 import { Header } from './components/Header';
+import { ThemeDecorations } from './components/ThemeDecorations';
 
 export function App() {
   const [user, setUser] = useState<User | null>(() => {
@@ -47,11 +48,12 @@ export function App() {
   }
 
   return (
-    <div className={`min-h-screen ${theme.pageBg} transition-colors duration-300`}>
+    <div className={`min-h-screen ${theme.pageBg} transition-colors duration-300 relative`}>
+      <ThemeDecorations themeKey={theme.key} />
       {/* Top Navbar */}
       <Header theme={theme} mode={mode} user={user} setMode={setMode} handleLogout={handleLogout} />
       {/* Main Content */}
-      <main>
+      <main className="relative z-10">
         {mode === 'pos' ? (
           <PosView user={user} theme={theme} onThemeSync={(t) => THEMES[t as ThemeKey] && setThemeKey(t)} />
         ) : (

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DevanCafeApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+abd61fed0ab846d83fb9cd9ab1bdeae994018f3d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+144847d410ac76e4e82c1c7e5e85f00bf61a29fc")]
 [assembly: System.Reflection.AssemblyProductAttribute("DevanCafeApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DevanCafeApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

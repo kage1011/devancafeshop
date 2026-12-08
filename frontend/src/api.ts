@@ -101,6 +101,20 @@ export const api = {
   deleteBanner: (id: number) =>
     request('/api/admin/banners/' + id, { method: 'DELETE' }),
 
+  uploadImage: async (file: File): Promise<{ url: string }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch('/api/admin/upload', {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Lỗi tải ảnh (${res.status})`);
+    }
+    return res.json();
+  },
+
   getStores: () => request<Store[]>('/api/admin/stores'),
   createStore: (data: Omit<Store, 'id'>) =>
     request<{ id: number }>('/api/admin/stores', { method: 'POST', body: JSON.stringify(data) }),
